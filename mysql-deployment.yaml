@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector:
+    app: webapp-sql
+    tier: backend
+  ports:
+  - protocol: "TCP"
+    port: 80
+    targetPort: 3306
+  clusterIP: None
+---
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: sqldb
+  labels:
+    app: webapp-sql
+    tier: backend
+spec:
+  selector:
+    matchLabels:
+      app: webapp-sql
+      tier: backend
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: webapp-sql
+        tier: backend
+    spec:
+      containers:
+      - image: mysql
+        name: mysql
+        env:
+        - name: host
+          value: DB_NAME
+        - name: Database
+          value: DB_NAME
+        - name: username
+          value: DB_USERNAME
+        - name: password
+          value: DB_PASSWORD
+        args: ["DB_PASSWORD", "studentpass"]
+        ports:
+        - containerPort: 3300
+        volumeMounts:
+        - name: mysql-persistent-storage
+          mountPath: /data
+      volumes:
+      - name: mysql-persistent-storage
+        persistentVolumeClaim:
+          claimName: mysql-pv-claim
